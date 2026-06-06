@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Life Dashboard | Focus & Flow</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      transition: background 0.25s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    body {
+      background: linear-gradient(145deg, #e9eef7 0%, #d9e0ec 100%);
+      min-height: 100vh;
+      padding: 24px 20px;
+    }
+
+    body.dark {
+      background: #0f0f1a;
+      background: radial-gradient(circle at 20% 30%, #14142b, #0a0a14);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* cards */
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(0px);
+      border-radius: 32px;
+      padding: 1.6rem;
+      box-shadow: 0 18px 35px -12px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.02);
+      margin-bottom: 24px;
+      transition: all 0.2s;
+    }
+
+    body.dark .card {
+      background: #20212e;
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .header-card {
+      text-align: center;
+      position: relative;
+      background: linear-gradient(115deg, rgba(255,255,255,0.96) 0%, rgba(248,250,255,0.98) 100%);
+    }
+
+    body.dark .header-card {
+      background: #252737;
+    }
+
+    #themeToggle {
+      position: absolute;
+      right: 24px;
+      top: 24px;
+      background: #e2e8f0;
+      border: none;
+      font-size: 1.6rem;
+      padding: 8px 14px;
+      border-radius: 60px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      transition: 0.2s;
+    }
+
+    body.dark #themeToggle {
+      background: #3a3c52;
+      color: #ffdd99;
+    }
+
+    #clock {
+      font-size: 4.8rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #4f46e5;
+      font-family: monospace;
+      margin-top: 16px;
+    }
+
+    body.dark #clock {
+      color: #a78bfa;
+    }
+
+    #date {
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: #2d3a4b;
+      margin-top: 8px;
+    }
+
+    body.dark #date {
+      color: #cbd5e6;
+    }
+
+    #greeting {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin: 18px 0 12px 0;
+      background: linear-gradient(120deg, #4f46e5, #7c3aed);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .name-box {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .name-box input {
+      padding: 12px 18px;
+      border-radius: 60px;
+      border: 1px solid #cfdde6;
+      background: #ffffff;
+      width: 220px;
+      font-size: 0.9rem;
+    }
+
+    body.dark .name-box input {
+      background: #2c2e40;
+      border-color: #4a4e6b;
+      color: white;
+    }
+
+    button {
+      background: #4f46e5;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    button:hover {
+      background: #6d28d9;
+      transform: scale(0.97);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 28px;
+    }
+
+    /* timer area */
+    .timer-panel {
+      text-align: center;
+    }
+    .timer-panel h3 {
+      font-size: 1.7rem;
+      margin-bottom: 0.5rem;
+    }
+    #timer {
+      font-size: 5rem;
+      font-weight: 800;
+      font-family: monospace;
+      letter-spacing: 6px;
+      background: #f1f5f9;
+      display: inline-block;
+      padding: 0.2rem 1.2rem;
+      border-radius: 80px;
+      margin: 20px 0;
+    }
+    body.dark #timer {
+      background: #0f0f1c;
+      color: #facc15;
+    }
+    .buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+    }
+
+    /* tasks */
+    .task-input, .link-input {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .task-input input, .link-input input {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 60px;
+      border: 1px solid #d1d9e8;
+      background: white;
+    }
+    body.dark .task-input input, body.dark .link-input input {
+      background: #1e1f2c;
+      border-color: #3d405b;
+      color: #f0f0f0;
+    }
+    ul {
+      list-style: none;
+      margin-top: 5px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      margin: 8px 0;
+      padding: 12px 16px;
+      border-radius: 60px;
+      transition: 0.1s;
+    }
+    body.dark li {
+      background: #2a2c3f;
+    }
+    .completed {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+    .task-actions button {
+      background: #cbd5e1;
+      color: #1f2937;
+      padding: 5px 12px;
+      margin-left: 8px;
+      font-size: 0.75rem;
+    }
+    body.dark .task-actions button {
+      background: #4b4e6e;
+      color: #f1f5f9;
+    }
+    .task-actions button:last-child {
+      background: #ef4444;
+      color: white;
+    }
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #eef2ff;
+      color: #2d3a8c;
+      padding: 10px 18px;
+      margin: 6px 8px 6px 0;
+      border-radius: 40px;
+      text-decoration: none;
+      font-weight: 500;
+      transition: 0.1s;
+      font-size: 0.9rem;
+      border: 1px solid #cbd5e1;
+    }
+    body.dark .link-btn {
+      background: #2f2f46;
+      color: #b9c3f0;
+      border-color: #46496b;
+    }
+    .link-btn:hover {
+      background: #c7d2fe;
+      transform: scale(0.98);
+    }
+    .delete-link-x {
+      font-weight: bold;
+      margin-left: 8px;
+      font-size: 1rem;
+      opacity: 0.7;
+      cursor: pointer;
+    }
+    .links-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    h3 {
+      font-size: 1.6rem;
+      margin-bottom: 16px;
+      border-left: 5px solid #4f46e5;
+      padding-left: 15px;
+    }
+    @media (max-width: 780px) {
+      #clock {
+        font-size: 2.5rem;
+      }
+      .card {
+        padding: 1.2rem;
+      }
+      #timer {
+        font-size: 3.2rem;
+      }
+    }
+    .scroll-list {
+      max-height: 340px;
+      overflow-y: auto;
+    }
+    .delete-link-x {
+      background: rgba(0,0,0,0.1);
+      border-radius: 30px;
+      padding: 2px 8px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="card header-card">
+    <button id="themeToggle" aria-label="Dark mode toggle">🌙</button>
+    <h1 id="clock">00:00:00</h1>
+    <p id="date"></p>
+    <div class="name-box">
+      <input type="text" id="username" placeholder="Your name here" autocomplete="off">
+      <button id="saveName">Save</button>
+    </div>
+    <h2 id="greeting">Good Morning</h2>
+  </div>
+
+  <div class="grid">
+
+    <!-- Focus Timer Card -->
+    <div class="card timer-panel">
+      <h3>🧘 Focus Timer</h3>
+      <h1 id="timer">25:00</h1>
+      <div class="buttons">
+        <button id="startBtn">▶ Start</button>
+        <button id="stopBtn">⏹ Stop</button>
+        <button id="resetBtn">⟳ Reset</button>
+      </div>
+    </div>
+
+    <!-- Tasks Card (Todo) -->
+    <div class="card">
+      <h3>📋 Tasks</h3>
+      <div class="task-input">
+        <input type="text" id="taskInput" placeholder="e.g., Write proposal, Meditate...">
+        <button id="addTaskBtn">+ Add</button>
+      </div>
+      <ul id="taskList" class="scroll-list"></ul>
+    </div>
+
+    <!-- Quick Links Card -->
+    <div class="card">
+      <h3>🔗 Quick Links</h3>
+      <div class="link-input">
+        <input type="text" id="linkName" placeholder="Label (ex: GitHub)">
+        <input type="text" id="linkUrl" placeholder="URL or domain">
+        <button id="addLinkBtn">+ Add Link</button>
+      </div>
+      <div id="linksContainer" class="links-wrapper"></div>
+      <p style="font-size: 0.75rem; margin-top: 12px; opacity: 0.7;">💡 Right-click a link to remove it</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---------- CLOCK & GREETING & NAME ----------
+    const clockEl = document.getElementById("clock");
+    const dateEl = document.getElementById("date");
+    const greetingEl = document.getElementById("greeting");
+
+    function updateClockAndGreeting() {
+      const now = new Date();
+      // time format HH:MM:SS
+      clockEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      // date format: Tuesday, January 27, 2026
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      dateEl.textContent = now.toLocaleDateString('en-US', options);
+      
+      const hour = now.getHours();
+      let greetText = "";
+      if (hour < 12) greetText = "Good Morning";
+      else if (hour < 18) greetText = "Good Afternoon";
+      else greetText = "Good Evening";
+      
+      const storedName = localStorage.getItem("dashboard_username");
+      if (storedName && storedName.trim() !== "") {
+        greetingEl.textContent = `${greetText}, ${storedName}`;
+      } else {
+        greetingEl.textContent = greetText;
+      }
+    }
+    setInterval(updateClockAndGreeting, 1000);
+    updateClockAndGreeting();
+
+    // save name
+    const saveNameBtn = document.getElementById("saveName");
+    const usernameInput = document.getElementById("username");
+    saveNameBtn.addEventListener("click", () => {
+      let name = usernameInput.value.trim();
+      if (name === "") {
+        localStorage.removeItem("dashboard_username");
+      } else {
+        localStorage.setItem("dashboard_username", name);
+      }
+      updateClockAndGreeting();
+      usernameInput.value = "";
+    });
+    // prefill name in input if exists
+    const existing = localStorage.getItem("dashboard_username");
+    if (existing) usernameInput.placeholder = existing;
+
+    // ---------- DARK THEME ----------
+    const themeBtn = document.getElementById("themeToggle");
+    function setTheme(theme) {
+      if (theme === "dark") {
+        document.body.classList.add("dark");
+        themeBtn.textContent = "☀️";
+      } else {
+        document.body.classList.remove("dark");
+        themeBtn.textContent = "🌙";
+      }
+    }
+    const savedTheme = localStorage.getItem("dashboard_theme");
+    if (savedTheme === "dark") {
+      setTheme("dark");
+    } else {
+      setTheme("light");
+    }
+    themeBtn.addEventListener("click", () => {
+      const isDark = document.body.classList.contains("dark");
+      if (isDark) {
+        localStorage.setItem("dashboard_theme", "light");
+        setTheme("light");
+      } else {
+        localStorage.setItem("dashboard_theme", "dark");
+        setTheme("dark");
+      }
+    });
+
+    // ---------- FOCUS TIMER (enhanced) ----------
+    let timerInterval = null;
+    let timerSeconds = 25 * 60;  // 1500 sec
+    const timerDisplay = document.getElementById("timer");
+    function renderTimerUI() {
+      let mins = Math.floor(timerSeconds / 60);
+      let secs = timerSeconds % 60;
+      timerDisplay.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+    renderTimerUI();
+
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startTimer() {
+      if (timerInterval) stopTimer();
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          renderTimerUI();
+          // optional: when timer ends, small alert effect?
+          if (timerSeconds === 0) {
+            stopTimer();
+            // gentle notif
+            if (Notification.permission === "granted") {
+              new Notification("Focus session complete! 🎉");
+            } else if (Notification.permission !== "denied") {
+              Notification.requestPermission();
+            }
+          }
+        } else {
+          // timer reached zero, stop automatically
+          stopTimer();
+        }
+      }, 1000);
+    }
+
+    startBtn.addEventListener("click", startTimer);
+    stopBtn.addEventListener("click", stopTimer);
+    resetBtn.addEventListener("click", () => {
+      stopTimer();
+      timerSeconds = 25 * 60;
+      renderTimerUI();
+    });
+
+    // optional request notif permission
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission();
+    }
+
+    // ---------- TASKS (with local storage, no duplicate task check, plus edit/delete) ----------
+    let tasksArray = [];
+    const taskListEl = document.getElementById("taskList");
+    const taskInputField = document.getElementById("taskInput");
+    const addTaskBtn = document.getElementById("addTaskBtn");
+
+    function loadTasksFromStorage() {
+      const stored = localStorage.getItem("dashboard_tasks");
+      if (stored) {
+        tasksArray = JSON.parse(stored);
+      } else {
+        // default example tasks similar to expected output (belanja, belajar)
+        tasksArray = [
+          { text: "belanja", done: false },
+          { text: "belajar", done: false }
+        ];
+      }
+    }
+
+    function saveTasksToStorage() {
+      localStorage.setItem("dashboard_tasks", JSON.stringify(tasksArray));
+    }
+
+    function renderTasks() {
+      if (!taskListEl) return;
+      taskListEl.innerHTML = "";
+      tasksArray.forEach((task, idx) => {
+        const li = document.createElement("li");
+        // left side: checkbox + task text
+        const leftDiv = document.createElement("div");
+        leftDiv.style.display = "flex";
+        leftDiv.style.alignItems = "center";
+        leftDiv.style.gap = "12px";
+        
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.checked = task.done;
+        chk.addEventListener("change", (e) => {
+          tasksArray[idx].done = e.target.checked;
+          saveTasksToStorage();
+          renderTasks();
+        });
+        
+        const taskSpan = document.createElement("span");
+        taskSpan.textContent = task.text;
+        if (task.done) taskSpan.classList.add("completed");
+        
+        leftDiv.appendChild(chk);
+        leftDiv.appendChild(taskSpan);
+        
+        const actionsDiv = document.createElement("div");
+        actionsDiv.classList.add("task-actions");
+        
+        const editBtn = document.createElement("button");
+        editBtn.textContent = "✏️";
+        editBtn.style.background = "#94a3b8";
+        editBtn.style.marginRight = "8px";
+        editBtn.style.padding = "4px 10px";
+        editBtn.addEventListener("click", () => {
+          const newVal = prompt("Edit your task:", task.text);
+          if (newVal !== null && newVal.trim() !== "") {
+            tasksArray[idx].text = newVal.trim();
+            // avoid duplicates check optional but not strict
+            saveTasksToStorage();
+            renderTasks();
+          }
+        });
+        
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "🗑️";
+        delBtn.style.background = "#ef4444";
+        delBtn.addEventListener("click", () => {
+          tasksArray.splice(idx, 1);
+          saveTasksToStorage();
+          renderTasks();
+        });
+        
+        actionsDiv.appendChild(editBtn);
+        actionsDiv.appendChild(delBtn);
+        li.appendChild(leftDiv);
+        li.appendChild(actionsDiv);
+        taskListEl.appendChild(li);
+      });
+    }
+
+    function addNewTask() {
+      let taskText = taskInputField.value.trim();
+      if (taskText === "") return;
+      // optional duplicate check: but we allow same tasks but can show alert
+      const duplicate = tasksArray.some(t => t.text.toLowerCase() === taskText.toLowerCase());
+      if (duplicate) {
+        alert("⚠️ Task already exists in your list!");
+        return;
+      }
+      tasksArray.push({ text: taskText, done: false });
+      saveTasksToStorage();
+      renderTasks();
+      taskInputField.value = "";
+    }
+
+    addTaskBtn.addEventListener("click", addNewTask);
+    taskInputField.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") addNewTask();
+    });
+
+    // initialize tasks
+    loadTasksFromStorage();
+    renderTasks();
+
+    // ---------- QUICK LINKS (right-click to delete, add with URL validation) ----------
+    let linksArray = [];
+    const linksContainer = document.getElementById("linksContainer");
+    const linkNameInput = document.getElementById("linkName");
+    const linkUrlInput = document.getElementById("linkUrl");
+    const addLinkBtn = document.getElementById("addLinkBtn");
+
+    function loadLinksFromStorage() {
+      const storedLinks = localStorage.getItem("dashboard_links");
+      if (storedLinks) {
+        linksArray = JSON.parse(storedLinks);
+      } else {
+        // default quick links like Google, Gmail, Calendar (expected output style)
+        linksArray = [
+          { name: "Google", url: "https://google.com" },
+          { name: "Gmail", url: "https://mail.google.com" },
+          { name: "Calendar", url: "https://calendar.google.com" }
+        ];
+      }
+    }
+
+    function saveLinksToStorage() {
+      localStorage.setItem("dashboard_links", JSON.stringify(linksArray));
+    }
+
+    function renderLinks() {
+      if (!linksContainer) return;
+      linksContainer.innerHTML = "";
+      linksArray.forEach((link, idx) => {
+        const linkItem = document.createElement("a");
+        let finalUrl = link.url;
+        if (!finalUrl.startsWith("http://") && !finalUrl.startsWith("https://")) {
+          finalUrl = "https://" + finalUrl;
+        }
+        linkItem.href = finalUrl;
+        linkItem.target = "_blank";
+        linkItem.className = "link-btn";
+        linkItem.rel = "noopener noreferrer";
+        // create span inside for name and cross symbol
+        const spanName = document.createElement("span");
+        spanName.textContent = link.name;
+        const crossSpan = document.createElement("span");
+        crossSpan.textContent = " ✕";
+        crossSpan.style.fontWeight = "bold";
+        crossSpan.style.marginLeft = "8px";
+        crossSpan.style.fontSize = "1.1rem";
+        crossSpan.style.opacity = "0.8";
+        crossSpan.style.cursor = "pointer";
+        // allow right click removal also + cross click removal (better ux)
+        crossSpan.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          linksArray.splice(idx, 1);
+          saveLinksToStorage();
+          renderLinks();
+        });
+        linkItem.appendChild(spanName);
+        linkItem.appendChild(crossSpan);
+        
+        // right click fully remove link
+        linkItem.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          linksArray.splice(idx, 1);
+          saveLinksToStorage();
+          renderLinks();
+          return false;
+        });
+        linksContainer.appendChild(linkItem);
+      });
+      if (linksArray.length === 0) {
+        const emptyMsg = document.createElement("div");
+        emptyMsg.textContent = "✨ No links yet. Add some!";
+        emptyMsg.style.opacity = "0.7";
+        emptyMsg.style.fontSize = "0.9rem";
+        linksContainer.appendChild(emptyMsg);
+      }
+    }
+
+    function addNewLink() {
+      let name = linkNameInput.value.trim();
+      let url = linkUrlInput.value.trim();
+      if (!name || !url) {
+        alert("Please fill both link name and URL");
+        return;
+      }
+      // basic URL cleanup
+      if (!url.includes(".") && !url.includes("localhost")) {
+        alert("Enter a valid URL (e.g., google.com or https://example.com)");
+        return;
+      }
+      linksArray.push({ name: name, url: url });
+      saveLinksToStorage();
+      renderLinks();
+      linkNameInput.value = "";
+      linkUrlInput.value = "";
+    }
+
+    addLinkBtn.addEventListener("click", addNewLink);
+    linkUrlInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") addNewLink();
+    });
+    loadLinksFromStorage();
+    renderLinks();
+
+    // Additional fix to ensure timer buttons do not conflict, plus timer start while running edge
+    // timer seconds reset logic stays consistent
+    window.addEventListener("beforeunload", () => {
+      if (timerInterval) clearInterval(timerInterval);
+    });
+  })();
+</script>
+</body>
+</html>
